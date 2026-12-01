@@ -19,8 +19,9 @@ import { loginSchema } from '../schemas/user.schema.js';
 
 export async function authRoutes(app: FastifyInstance) {
   app.post('/reset-password', { preHandler: [app.authenticate, requireRole('monitor')] }, async (request: any, reply: any) => {
-    const { userId, senha } = request.body;
-    if (!userId || !senha) return reply.status(400).send({ error: 'Faltam dados' });
+    const userId = request.body?.userId || request.body?.user_id;
+    const senha = request.body?.senha;
+    if (!userId || !senha) return reply.status(400).send({ error: 'Faltam dados (userId e senha)' });
     
     if (request.user.id !== userId && request.user.perfil !== 'administrador') {
       return reply.status(403).send({ error: 'Permissão negada' });
@@ -29,10 +30,21 @@ export async function authRoutes(app: FastifyInstance) {
     const { hash } = await import('bcryptjs');
     const hashed = await hash(senha, 10);
     
-    await prisma.usuario.update({
+    const updated = await prisma.usuario.update({
       where: { id: userId },
-      data: { senha: hashed }
+      data: { senha: hashed },
+      select: { id: true, nome: true, email: true },
     });
+
+    await prisma.auditoria.create({
+      data: {
+        usuario: request.user.email || 'administrador',
+        perfil: request.user.perfil || 'administrador',
+        acao: 'editar_usuario',
+        detalhes: `redefiniu a senha de ${updated.nome} (${updated.email})`,
+        entidadeId: updated.id,
+      },
+    }).catch(() => {});
     
     return { success: true };
   });

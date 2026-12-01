@@ -89,7 +89,7 @@ export async function userRoutes(app: FastifyInstance) {
       espacoId: body.espacoId ?? null,
       ativo: body.ativo ?? true,
     };
-    return prisma.usuario.create({
+    const created = await prisma.usuario.create({
       data: data as any,
       select: {
         id: true,
@@ -102,6 +102,16 @@ export async function userRoutes(app: FastifyInstance) {
         createdAt: true,
       },
     });
+    await prisma.auditoria.create({
+      data: {
+        usuario: request.user.email || 'administrador',
+        perfil: request.user.perfil || 'administrador',
+        acao: 'criar_usuario',
+        detalhes: `criou o usuário ${created.nome} (${created.email}) [${created.perfil}]`,
+        entidadeId: created.id,
+      },
+    }).catch(() => {});
+    return created;
   });
 
   // Atualizar
@@ -138,7 +148,7 @@ export async function userRoutes(app: FastifyInstance) {
     }
     
     try {
-      return await prisma.usuario.update({
+      const updated = await prisma.usuario.update({
         where: { id },
         data: updateData,
         select: {
@@ -153,6 +163,18 @@ export async function userRoutes(app: FastifyInstance) {
           updatedAt: true,
         },
       });
+
+      await prisma.auditoria.create({
+        data: {
+          usuario: request.user.email || 'administrador',
+          perfil: request.user.perfil || 'administrador',
+          acao: 'editar_usuario',
+          detalhes: `atualizou os dados de ${updated.nome} (${updated.email})${senha ? ' incluindo senha' : ''}`,
+          entidadeId: updated.id,
+        },
+      }).catch(() => {});
+
+      return updated;
     } catch (error: any) {
       console.error('Erro no update:', error);
       throw error;

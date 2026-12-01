@@ -102,24 +102,11 @@ export default function UserModal({ isOpen, onClose, userToEdit, onSave }: UserM
     setLoading(true);
     try {
       if (!userToEdit || userToEdit.email !== formData.email) {
-        // Verificar se email já existe no banco
-        const token = localStorage.getItem('gvc_token');
-        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/usuarios/email/${encodeURIComponent(formData.email)}`, {
-          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          if (data.exists) {
-            alert("Este email já está sendo utilizado por outro usuário no banco de dados.");
-            setLoading(false);
-            return;
-          }
-        } else if (response.status === 404) {
-          // 404 significa que o email não existe - pode continuar
-        } else {
-          // Outro erro - continuar com cautela
-          console.error('Erro ao verificar email:', response.status);
+        const { data: emailCheck } = await api.get<{ exists?: boolean }>(`/usuarios/email/${encodeURIComponent(formData.email)}`);
+        if (emailCheck?.exists) {
+          alert("Este email já está sendo utilizado por outro usuário no banco de dados.");
+          setLoading(false);
+          return;
         }
       }
 
@@ -142,11 +129,16 @@ export default function UserModal({ isOpen, onClose, userToEdit, onSave }: UserM
           return;
         }
         
-        // Se a senha foi alterada e for o próprio usuário, atualizamos com updateUser
-        if (changePassword && currentAdmin && currentAdmin.id === userToEdit.id) {
-          await api.post('/auth/reset-password', { userId: userToEdit.id, senha: formData.senha });
-        } else if (changePassword) {
-          alert("Atenção: A atualização de senha para outros usuários requer permissão de administrador no servidor.");
+        if (changePassword && formData.senha) {
+          const { error: pwdError } = await api.post('/auth/reset-password', {
+            userId: userToEdit.id,
+            senha: formData.senha,
+          });
+          if (pwdError) {
+            alert('Dados salvos, mas erro ao atualizar senha: ' + pwdError.message);
+            setLoading(false);
+            return;
+          }
         }
         
         if (onSave) onSave();
