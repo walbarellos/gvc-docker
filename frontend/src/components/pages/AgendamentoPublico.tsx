@@ -960,6 +960,26 @@ try {
               <div className="space-y-6">
                 <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">Dados do Solicitante</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                      Tipo de Solicitante *
+                    </label>
+                    <select
+                      value={formData.tipo_solicitante}
+                      onChange={(e) => {
+                        updateFormData('tipo_solicitante', e.target.value);
+                        updateFormData('solicitante_documento', '');
+                        setDocumentError(null);
+                      }}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      {tipoSolicitanteOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">
                       Nome Completo *
@@ -1021,29 +1041,9 @@ try {
                     />
                     {documentError && <p className="text-red-500 text-xs mt-1">{documentError}</p>}
                   </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
-                      Tipo de Solicitante *
-                    </label>
-                    <select
-                      value={formData.tipo_solicitante}
-                      onChange={(e) => {
-                        updateFormData('tipo_solicitante', e.target.value);
-                        updateFormData('solicitante_documento', '');
-                        setDocumentError(null);
-                      }}
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    >
-                      {tipoSolicitanteOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
 
                   {isPessoaJuridica && (
-                    <div className="md:col-span-3">
+                    <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-slate-700 mb-2">
                         Razão Social *
                       </label>
@@ -1058,7 +1058,7 @@ try {
                   )}
 
                   {(isEscola || isUniversidade) && (
-                    <div className="md:col-span-3">
+                    <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-slate-700 mb-2">
                         Nome da Instituição *
                       </label>
@@ -1266,14 +1266,14 @@ try {
                     {formData.espaco_id && getAvailableSpaceTypes(formData.espaco_id, spaces).length > 0 && (
                       <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                         <label className="block text-sm font-medium text-slate-700 mb-2">
-                          Tipo de Espaço *
+                          Ambiente / Tipo de Uso *
                         </label>
                         <select
                           value={formData.tipo_espaco}
                           onChange={(e) => updateFormData('tipo_espaco', e.target.value)}
                           className="w-full md:w-1/2 px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
                         >
-                          <option value="">Selecione o tipo</option>
+                          <option value="">Selecione o ambiente disponível</option>
                           {getAvailableSpaceTypes(formData.espaco_id, spaces).map((opt) => (
                           <option key={opt.value} value={opt.value}>
                             {opt.label} {Number(opt.capacidade) > 0 ? `(até ${opt.capacidade} lugares)` : ''}
