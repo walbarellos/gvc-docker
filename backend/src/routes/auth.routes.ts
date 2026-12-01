@@ -27,8 +27,7 @@ export async function authRoutes(app: FastifyInstance) {
       return reply.status(403).send({ error: 'Permissão negada' });
     }
 
-    const { hash } = await import('bcryptjs');
-    const hashed = await hash(senha, 10);
+    const hashed = await bcrypt.hash(senha, 10);
     
     const updated = await prisma.usuario.update({
       where: { id: userId },
