@@ -713,17 +713,17 @@ try {
             </div>
           </div>
           <div class="section">
-            <h3>📄 Termos e Compromisso (Portaria nº 169/2023 - FEM)</h3>
+            <h3>Termos e Compromisso (Portaria nº 169/2023 - FEM)</h3>
             <div style="margin-top: 10px;">
-              ${formData.termo_aceito ? '✅' : '❌'} <strong>Declaro que li e aceito os termos da Portaria nº 169/2023</strong><br>
-              ${formData.responsabilidade_evento ? '✅' : '❌'} <strong>Assumo total responsabilidade pela segurança e produção do evento</strong><br>
-              ${formData.danos_patrimonio ? '✅' : '❌'} <strong>Responsabilizo-me por eventuais danos ao patrimônio público</strong><br>
-              ${formData.respeito_lotacao ? '✅' : '❌'} <strong>Comprometo-me a respeitar a lotação máxima do espaço</strong><br>
-              ${formData.autorizo_divulgacao ? '✅' : '❌'} <strong>Autorizo a FEM a utilizar imagens do evento para divulgação</strong>
+              ${formData.termo_aceito ? '[SIM]' : '[NÃO]'} <strong>Declaro que li e aceito os termos da Portaria nº 169/2023</strong><br>
+              ${formData.responsabilidade_evento ? '[SIM]' : '[NÃO]'} <strong>Assumo total responsabilidade pela segurança e produção do evento</strong><br>
+              ${formData.danos_patrimonio ? '[SIM]' : '[NÃO]'} <strong>Responsabilizo-me por eventuais danos ao patrimônio público</strong><br>
+              ${formData.respeito_lotacao ? '[SIM]' : '[NÃO]'} <strong>Comprometo-me a respeitar a lotação máxima do espaço</strong><br>
+              ${formData.autorizo_divulgacao ? '[SIM]' : '[NÃO]'} <strong>Autorizo a FEM a utilizar imagens do evento para divulgação</strong>
             </div>
           </div>
           <div class="section" style="background: #f0fdf4; border: 2px solid #16a34a; padding: 15px; border-radius: 8px;">
-            <h3 style="color: #16a34a;">✍️ Assinatura Digital</h3>
+            <h3 style="color: #16a34a;">Assinatura Digital</h3>
             <div class="info">
               <div class="info-item"><strong>Assinante</strong>${formData.tipo_solicitante === 'pessoa_fisica' ? formData.solicitante_nome : formData.razao_social}</div>
               <div class="info-item"><strong>CPF/CNPJ</strong>${formData.solicitante_documento}</div>
@@ -736,7 +736,7 @@ try {
           </div>
           <div class="obs">
             ⏰ <strong>Prazo de resposta:</strong> Até 3 dias úteis<br>
-            📧 O resultado será enviado para o email cadastrado
+            O resultado será enviado para o e-mail cadastrado
           </div>
           <div class="footer">
             <p>Documento gerado automaticamente pelo sistema GEC</p>
@@ -813,7 +813,7 @@ try {
           </div>
 
           <div className="bg-green-50 border border-green-200 rounded-2xl p-4 text-left mb-6">
-            <h3 className="font-semibold text-green-900 mb-3">✍️ Assinatura Digital Confirmada</h3>
+            <h3 className="font-semibold text-green-900 mb-3">Assinatura Digital Confirmada</h3>
             <div className="space-y-2 text-sm">
               <p className="text-green-800"><strong>Assinante:</strong> {formData.tipo_solicitante === 'pessoa_fisica' ? formData.solicitante_nome : formData.razao_social}</p>
               <p className="text-green-800"><strong>CPF/CNPJ:</strong> {formData.solicitante_documento}</p>
@@ -821,7 +821,7 @@ try {
               <p className="text-green-800"><strong>IP Capturado:</strong> {(navigator as any).connection?.effectiveType ? 'Via conexão' : 'Registro confirmado'}</p>
             </div>
             <p className="text-xs text-green-700 mt-2">
-              ✅ Assinatura válida conforme Lei nº 11.977/2008 e MP nº 2.200-2/2001
+              Assinatura válida conforme Lei nº 11.977/2008 e MP nº 2.200-2/2001
             </p>
           </div>
           
@@ -831,7 +831,7 @@ try {
               className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-700 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors"
             >
               <FileText size={18} />
-              📄 Imprimir Comprovante
+              Imprimir Comprovante
             </button>
             <button
               onClick={() => {
@@ -841,12 +841,12 @@ try {
               }}
               className="flex items-center justify-center gap-2 px-6 py-3 border border-slate-200 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition-colors"
             >
-              ➕ Nova Solicitação
+              Nova Solicitação
             </button>
           </div>
           
           <p className="text-xs text-slate-400 mt-6">
-            💡 Dica: Salve o comprovante PDF para anexar em sistemas de protocolo
+            Dica: Salve o comprovante PDF para anexar em sistemas de protocolo
           </p>
         </div>
       </div>
@@ -1552,7 +1552,7 @@ try {
 
                 <div className="bg-red-50 border border-red-200 rounded-xl p-6">
                   <h3 className="font-semibold text-red-900 mb-4 flex items-center gap-2">
-                    ⚠️ Declaração de Ciência e Responsabilidade
+                    Declaração de Ciência e Responsabilidade
                   </h3>
                   <div className="space-y-4">
                     <label className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
