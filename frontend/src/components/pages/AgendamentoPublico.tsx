@@ -35,6 +35,8 @@ import { getBrowserFingerprint } from '../../utils/browser';
 import { getLegalTimestamp } from '../../utils/datetime';
 import { generateDocumentHash } from '../../utils/crypto';
 import { validateCPFReceita } from '../../services/cpfService';
+import { usePublicAuth } from '../../contexts/PublicAuthContext';
+import PublicAuthGate from '../PublicAuthGate';
 
 interface FormData {
   solicitante_nome: string;
@@ -156,9 +158,20 @@ const tipoSolicitanteOptions = [
 
 export default function AgendamentoPublico() {
   const navigate = useNavigate();
+  const { user: publicUser, loading: publicAuthLoading, logout } = usePublicAuth();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<FormData>(initialFormData);
+
+  useEffect(() => {
+    if (publicUser) {
+      setFormData((prev) => ({
+        ...prev,
+        solicitante_nome: prev.solicitante_nome || publicUser.nome || '',
+        solicitante_email: prev.solicitante_email || publicUser.email || '',
+      }));
+    }
+  }, [publicUser]);
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [loadingSpaces, setLoadingSpaces] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -745,6 +758,18 @@ try {
     if (!dateStr) return '';
     return new Date(dateStr).toLocaleDateString('pt-BR');
   };
+
+  if (publicAuthLoading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="w-10 h-10 border-4 border-emerald-700 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!publicUser) {
+    return <PublicAuthGate />;
+  }
 
   if (success) {
     const protocolo = generateProtocolo();

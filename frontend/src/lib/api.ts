@@ -18,11 +18,16 @@ function headers(includeAuth = true): Record<string, string> {
 
 async function handleResponse<T>(response: Response): Promise<{ data: T | null; error: { message: string } | null }> {
     if (response.status === 401) {
-        removeToken();
-        if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-            window.location.href = '/login';
+        const path = typeof window !== 'undefined' ? window.location.pathname : '';
+        const isPublicOrLogin = path.startsWith('/agendamento') || path.includes('/login') || path.includes('/gerenciamento');
+        if (!isPublicOrLogin) {
+            removeToken();
+            if (typeof window !== 'undefined') {
+                window.location.href = '/gerenciamento';
+            }
         }
-        return { data: null, error: { message: 'Sessão expirada. Por favor, faça login novamente.' } };
+        const err = await response.json().catch(() => ({ error: 'Credenciais inválidas ou sessão expirada.' }));
+        return { data: null, error: { message: err.error || err.message || 'Credenciais inválidas ou sessão expirada.' } };
     }
 
     if (!response.ok) {

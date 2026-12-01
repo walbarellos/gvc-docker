@@ -122,12 +122,13 @@ export default function App() {
   }
 
   const isLoggedIn = !!user;
+  const isPublicBookingPath = typeof window !== 'undefined' && window.location.pathname.startsWith('/agendamento');
 
   return (
     <ErrorBoundary>
       <Router>
         <AnimatePresence mode="wait">
-          {isLoggedIn ? (
+          {isLoggedIn && !isPublicBookingPath ? (
             <>
               <InternalRoutes onNewCheckIn={() => setIsCheckInOpen(true)} />
               <CheckInModal isOpen={isCheckInOpen} onClose={() => setIsCheckInOpen(false)} />

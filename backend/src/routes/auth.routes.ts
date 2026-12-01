@@ -126,6 +126,116 @@ export async function authRoutes(app: FastifyInstance) {
     };
   });
 
+  // Configuração pública de autenticação (Google Client ID se configurado no .env)
+  app.get('/public-config', async () => {
+    return {
+      googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+    };
+  });
+
+  // Sessão pública (cidadão ou servidor autenticado no portal de agendamento)
+  app.get('/sessao-publica', { preHandler: [app.authenticate] }, async (request: any, reply) => {
+    const usuario = await prisma.usuario.findUnique({
+      where: { id: request.user.id },
+      select: { id: true, nome: true, email: true, perfil: true, ativo: true },
+    });
+    if (!usuario || !usuario.ativo) {
+      return reply.status(404).send({ error: 'Usuário não encontrado' });
+    }
+    return usuario;
+  });
+
+  // Cadastro rápido de cidadão para agendamento de espaços
+  app.post('/registro-publico', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request: any, reply) => {
+    const { nome, email, senha } = request.body || {};
+    const cleanNome = String(nome || '').trim();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanSenha = String(senha || '');
+
+    if (cleanNome.length < 3 || !cleanEmail.includes('@') || cleanSenha.length < 6) {
+      return reply.status(400).send({ error: 'Informe nome completo, e-mail válido e senha com pelo menos 6 caracteres.' });
+    }
+
+    const exists = await prisma.usuario.findUnique({ where: { email: cleanEmail } });
+    if (exists) {
+      return reply.status(409).send({ error: 'Já existe uma conta cadastrada com este e-mail. Use a aba Entrar.' });
+    }
+
+    const hashed = await bcrypt.hash(cleanSenha, 10);
+    const usuario = await prisma.usuario.create({
+      data: {
+        nome: cleanNome,
+        email: cleanEmail,
+        senha: hashed,
+        perfil: 'cidadao',
+        ativo: true,
+      },
+      select: { id: true, nome: true, email: true, perfil: true },
+    });
+
+    const token = app.jwt.sign(
+      { id: usuario.id, email: usuario.email, perfil: usuario.perfil, espacoId: null },
+      { expiresIn: config.auth.jwtExpiresIn || '8h' }
+    );
+
+    return { token, user: usuario };
+  });
+
+  // Login / Cadastro com Google (OAuth2 ID Token via Google Identity Services)
+  app.post('/google', { config: { rateLimit: { max: 15, timeWindow: '1 minute' } } }, async (request: any, reply) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID || '';
+    if (!clientId) {
+      return reply.status(503).send({ error: 'Login com Google ainda não está habilitado neste ambiente.' });
+    }
+
+    const { credential } = request.body || {};
+    if (!credential || typeof credential !== 'string') {
+      return reply.status(400).send({ error: 'Token do Google ausente.' });
+    }
+
+    const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    if (!verifyRes.ok) {
+      return reply.status(401).send({ error: 'Token do Google inválido ou expirado.' });
+    }
+    const payload: any = await verifyRes.json();
+
+    if (payload.aud !== clientId || payload.email_verified !== 'true' || !payload.email) {
+      return reply.status(401).send({ error: 'Conta Google não verificada ou inválida para este sistema.' });
+    }
+
+    const cleanEmail = String(payload.email).toLowerCase();
+    const cleanNome = String(payload.name || cleanEmail.split('@')[0]).trim();
+
+    let usuario = await prisma.usuario.findUnique({
+      where: { email: cleanEmail },
+      select: { id: true, nome: true, email: true, perfil: true, ativo: true },
+    });
+
+    if (!usuario) {
+      usuario = await prisma.usuario.create({
+        data: {
+          nome: cleanNome,
+          email: cleanEmail,
+          perfil: 'cidadao',
+          ativo: true,
+        },
+        select: { id: true, nome: true, email: true, perfil: true, ativo: true },
+      });
+    } else if (!usuario.ativo) {
+      return reply.status(403).send({ error: 'Conta desativada.' });
+    }
+
+    const token = app.jwt.sign(
+      { id: usuario.id, email: usuario.email, perfil: usuario.perfil, espacoId: null },
+      { expiresIn: config.auth.jwtExpiresIn || '8h' }
+    );
+
+    return {
+      token,
+      user: { id: usuario.id, nome: usuario.nome, email: usuario.email, perfil: usuario.perfil },
+    };
+  });
+
   // Criar usuário — restringir a administrador (ver patch de authz)
   app.post('/create-user', { preHandler: [app.authenticate], config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, createUser);
 }
