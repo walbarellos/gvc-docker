@@ -1,3 +1,9 @@
+/*!
+ * @license Institutional — Fundação de Cultura Elias Mansour (FEM), Governo do Estado do Acre
+ * @author Yuri Barbosa (@yuribarbosaac)
+ * @author Willian Albarello (@walbarellos <willianalbarellos@gmail.com>)
+ * @preserve Legal/institutional authorship attribution. Do not remove.
+ */
 import { Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';

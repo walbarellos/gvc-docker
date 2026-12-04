@@ -3,6 +3,18 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "author": "Fundação de Cultura Elias Mansour (FEM) - Equipe de TI",
+  "contributors": [
+    {
+      "name": "Yuri Barbosa",
+      "url": "https://github.com/yuribarbosaac"
+    },
+    {
+      "name": "Willian Albarello",
+      "email": "willianalbarellos@gmail.com",
+      "url": "https://github.com/walbarellos"
+    }
+  ],
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",

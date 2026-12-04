@@ -2,6 +2,18 @@
   "name": "gvc-api",
   "version": "1.0.0",
   "type": "module",
+  "author": "Fundação de Cultura Elias Mansour (FEM) - Equipe de TI",
+  "contributors": [
+    {
+      "name": "Yuri Barbosa",
+      "url": "https://github.com/yuribarbosaac"
+    },
+    {
+      "name": "Willian Albarello",
+      "email": "willianalbarellos@gmail.com",
+      "url": "https://github.com/walbarellos"
+    }
+  ],
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
