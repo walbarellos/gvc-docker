@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /agendamento
+Disallow: /gerenciamento
+Disallow: /api/
