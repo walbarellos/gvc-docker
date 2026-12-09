@@ -51,7 +51,7 @@
 | **Banco de Dados** | PostgreSQL (`database/` / volume Docker persistente) |
 | **E-mail Transacional** | Nodemailer via Gmail SMTP (`naoresponda.fem@gmail.com`, `smtp.gmail.com:587`) |
 | **Proxy Reverso** | Nginx (`nginx/prod.conf`) |
-| **VM de Producao** | VM `105` (`10.24.18.20`) — diretorio `/home/srvgvc/gvc-docker` |
+| **VM de Producao** | VM `105` (`10.24.18.20`) — diretorio `/home/srvportal/gvc-docker` |
 | **Outros Servicos FEM** | VM `101` (`10.24.18.15`) = Portal FEM; VM `100` (`10.24.18.25`) = Biblivre |
 
 ---

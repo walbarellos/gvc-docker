@@ -67,10 +67,10 @@
 
 ## 4. Deploy Seguro na VM `105` (`10.24.18.20`)
 
-No diretorio `/home/srvgvc/gvc-docker`:
+No diretorio `/home/srvportal/gvc-docker`:
 
 ```bash
-cd /home/srvgvc/gvc-docker
+cd /home/srvportal/gvc-docker
 # Rebuild apenas do servico alterado (backend e/ou frontend):
 docker compose -f docker-compose.prod.yml up -d --build backend frontend
 ```

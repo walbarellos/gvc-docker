@@ -10,7 +10,7 @@
 
 | VM | IP Interno | Servico | Diretorio na VM | Repositorio GitHub Oficial |
 | :--- | :--- | :--- | :--- | :--- |
-| **VM 105** | `10.24.18.20` | **GVC** (Este projeto — Agendamento, Visitantes, Telecentro, Armarios) | `/home/srvgvc/gvc-docker` | `walbarellos/gvc-docker` |
+| **VM 105** | `10.24.18.20` | **GVC** (Este projeto — Agendamento, Visitantes, Telecentro, Armarios) | `/home/srvportal/gvc-docker` | `walbarellos/gvc-docker` |
 | **VM 101** | `10.24.18.15` | **Portal FEM** (Astro + Directus + TTS) | `/home/srvportal/portalfem` | `walbarellos/portalfem` |
 | **VM 100** | `10.24.18.25` | **Biblivre** (Biblioteca) | Isolado | Isolado |
 
@@ -222,7 +222,7 @@ gvc-docker/
 ## 6. Deploy Seguro e Validacao Obrigatoria na VM `105`
 
 ```bash
-cd /home/srvgvc/gvc-docker
+cd /home/srvportal/gvc-docker
 docker compose -f docker-compose.prod.yml up -d --build backend frontend
 
 # Validacao obrigatoria pos-deploy:
