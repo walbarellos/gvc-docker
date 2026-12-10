@@ -689,7 +689,7 @@ const toRascunhoSnake = (raw: any): any => {
     const rascunho = await prisma.agendamentoRascunho.findUnique({ 
       where: { sessionId } 
     });
-    if (!rascunho) return reply.status(404).send({ error: 'Rascunho não encontrado' });
+    if (!rascunho) return reply.status(200).send(null);
     return { ...toRascunhoSnake(rascunho), session_id: rascunho.sessionId };
   });
 

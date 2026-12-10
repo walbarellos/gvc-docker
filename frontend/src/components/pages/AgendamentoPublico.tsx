@@ -986,10 +986,12 @@ try {
                 <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">Dados do Solicitante</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-tipo-solicitante" className="block text-sm font-medium text-slate-700 mb-2">
                       Tipo de Solicitante *
                     </label>
                     <select
+                      id="ag-tipo-solicitante"
+                      name="tipo_solicitante"
                       value={formData.tipo_solicitante}
                       onChange={(e) => {
                         updateFormData('tipo_solicitante', e.target.value);
@@ -1006,12 +1008,15 @@ try {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-solicitante-nome" className="block text-sm font-medium text-slate-700 mb-2">
                       Nome Completo *
                     </label>
                     <div className="relative">
                       <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
+                        id="ag-solicitante-nome"
+                        name="solicitante_nome"
+                        autoComplete="name"
                         type="text"
                         value={formData.solicitante_nome}
                         onChange={(e) => updateFormData('solicitante_nome', e.target.value)}
@@ -1021,12 +1026,15 @@ try {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-solicitante-email" className="block text-sm font-medium text-slate-700 mb-2">
                       E-mail *
                     </label>
                     <div className="relative">
                       <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
+                        id="ag-solicitante-email"
+                        name="solicitante_email"
+                        autoComplete="email"
                         type="email"
                         value={formData.solicitante_email}
                         onChange={(e) => updateFormData('solicitante_email', e.target.value)}
@@ -1036,12 +1044,15 @@ try {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-solicitante-telefone" className="block text-sm font-medium text-slate-700 mb-2">
                       Telefone *
                     </label>
                     <div className="relative">
                       <Phone size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
+                        id="ag-solicitante-telefone"
+                        name="solicitante_telefone"
+                        autoComplete="tel"
                         type="tel"
                         value={formData.solicitante_telefone}
                         onChange={(e) => handlePhoneChange(e.target.value)}
@@ -1053,10 +1064,12 @@ try {
                     {phoneError && <p className="text-red-500 text-xs mt-1">{phoneError}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-solicitante-documento" className="block text-sm font-medium text-slate-700 mb-2">
                       {isPessoaFisica ? 'CPF *' : 'CNPJ *'}
                     </label>
                     <input
+                      id="ag-solicitante-documento"
+                      name="solicitante_documento"
                       type="text"
                       value={formData.solicitante_documento}
                       onChange={(e) => handleDocumentChange(e.target.value)}
@@ -1069,10 +1082,12 @@ try {
 
                   {isPessoaJuridica && (
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                      <label htmlFor="ag-razao-social" className="block text-sm font-medium text-slate-700 mb-2">
                         Razão Social *
                       </label>
                       <input
+                        id="ag-razao-social"
+                        name="razao_social"
                         type="text"
                         value={formData.razao_social}
                         onChange={(e) => updateFormData('razao_social', e.target.value)}
@@ -1084,10 +1099,12 @@ try {
 
                   {(isEscola || isUniversidade) && (
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                      <label htmlFor="ag-nome-instituicao" className="block text-sm font-medium text-slate-700 mb-2">
                         Nome da Instituição *
                       </label>
                       <input
+                        id="ag-nome-instituicao"
+                        name="nome_instituicao"
                         type="text"
                         value={formData.nome_instituicao}
                         onChange={(e) => updateFormData('nome_instituicao', e.target.value)}
@@ -1100,10 +1117,12 @@ try {
                   {isGoverno && (
                     <>
                       <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
+                        <label htmlFor="ag-secretaria-governo" className="block text-sm font-medium text-slate-700 mb-2">
                           Secretaria *
                         </label>
                         <input
+                          id="ag-secretaria-governo"
+                          name="secretaria_governo"
                           type="text"
                           value={formData.secretaria_governo}
                           onChange={(e) => updateFormData('secretaria_governo', e.target.value)}
@@ -1112,10 +1131,12 @@ try {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
+                        <label htmlFor="ag-unidade-governo" className="block text-sm font-medium text-slate-700 mb-2">
                           Unidade *
                         </label>
                         <input
+                          id="ag-unidade-governo"
+                          name="unidade_governo"
                           type="text"
                           value={formData.unidade_governo}
                           onChange={(e) => updateFormData('unidade_governo', e.target.value)}
@@ -1143,13 +1164,15 @@ try {
                 ) : (
                   <div className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="ag-buscar-espaco" className="block text-sm font-medium text-slate-700">
                         Selecione o Espaço Cultural *
                       </label>
                       <div className="flex items-center gap-2">
                         <div className="relative">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                           <input
+                            id="ag-buscar-espaco"
+                            name="buscar_espaco"
                             type="text"
                             placeholder="Buscar espaço..."
                             value={searchTerm}
@@ -1290,10 +1313,12 @@ try {
                     
                     {formData.espaco_id && getAvailableSpaceTypes(formData.espaco_id, spaces).length > 0 && (
                       <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
+                        <label htmlFor="ag-tipo-espaco" className="block text-sm font-medium text-slate-700 mb-2">
                           Ambiente / Tipo de Uso *
                         </label>
                         <select
+                          id="ag-tipo-espaco"
+                          name="tipo_espaco"
                           value={formData.tipo_espaco}
                           onChange={(e) => updateFormData('tipo_espaco', e.target.value)}
                           className="w-full md:w-1/2 px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -1322,10 +1347,12 @@ try {
                 <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">Data e Horário</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-data-pretendida" className="block text-sm font-medium text-slate-700 mb-2">
                       Data Pretendida *
                     </label>
                     <input
+                      id="ag-data-pretendida"
+                      name="data_pretendida"
                       type="date"
                       value={formData.data_pretendida}
                       onChange={(e) => updateFormData('data_pretendida', e.target.value)}
@@ -1334,12 +1361,14 @@ try {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-numero-participantes" className="block text-sm font-medium text-slate-700 mb-2">
                       Número de Participantes *
                     </label>
                     <div className="relative">
                       <Users size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
+                        id="ag-numero-participantes"
+                        name="numero_participantes"
                         type="number"
                         value={formData.numero_participantes || ''}
                         onChange={(e) => updateFormData('numero_participantes', parseInt(e.target.value) || 0)}
@@ -1350,10 +1379,12 @@ try {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-horario-inicio" className="block text-sm font-medium text-slate-700 mb-2">
                       Horário de Início *
                     </label>
                     <input
+                      id="ag-horario-inicio"
+                      name="horario_inicio"
                       type="time"
                       value={formData.horario_inicio}
                       onChange={(e) => updateFormData('horario_inicio', e.target.value)}
@@ -1361,10 +1392,12 @@ try {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-horario-fim" className="block text-sm font-medium text-slate-700 mb-2">
                       Horário de Término *
                     </label>
                     <input
+                      id="ag-horario-fim"
+                      name="horario_fim"
                       type="time"
                       value={formData.horario_fim}
                       onChange={(e) => updateFormData('horario_fim', e.target.value)}
@@ -1392,10 +1425,12 @@ try {
                 <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">Detalhes do Evento</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-natureza-evento" className="block text-sm font-medium text-slate-700 mb-2">
                       Natureza do Evento *
                     </label>
                     <select
+                      id="ag-natureza-evento"
+                      name="natureza_evento"
                       value={formData.natureza_evento}
                       onChange={(e) => updateFormData('natureza_evento', e.target.value)}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -1408,10 +1443,12 @@ try {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-gratuito" className="block text-sm font-medium text-slate-700 mb-2">
                       O evento é gratuito? *
                     </label>
                     <select
+                      id="ag-gratuito"
+                      name="gratuito"
                       value={formData.gratuito ? 'true' : 'false'}
                       onChange={(e) => updateFormData('gratuito', e.target.value === 'true')}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -1422,10 +1459,12 @@ try {
                   </div>
                   {!formData.gratuito && (
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                      <label htmlFor="ag-valor-ingresso" className="block text-sm font-medium text-slate-700 mb-2">
                         Valor do Ingresso (R$)
                       </label>
                       <input
+                        id="ag-valor-ingresso"
+                        name="valor_ingresso"
                         type="number"
                         step="0.01"
                         value={formData.valor_ingresso}
@@ -1436,10 +1475,12 @@ try {
                     </div>
                   )}
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-descricao-evento" className="block text-sm font-medium text-slate-700 mb-2">
                       Descrição do Evento *
                     </label>
                     <textarea
+                      id="ag-descricao-evento"
+                      name="descricao_evento"
                       value={formData.descricao_evento}
                       onChange={(e) => updateFormData('descricao_evento', e.target.value)}
                       rows={4}
@@ -1448,10 +1489,12 @@ try {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-necessita-equipamentos" className="block text-sm font-medium text-slate-700 mb-2">
                       Necessita de Equipamentos?
                     </label>
                     <textarea
+                      id="ag-necessita-equipamentos"
+                      name="necessita_equipamentos"
                       value={formData.necessita_equipamentos}
                       onChange={(e) => updateFormData('necessita_equipamentos', e.target.value)}
                       rows={2}
@@ -1460,10 +1503,12 @@ try {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="ag-observacoes" className="block text-sm font-medium text-slate-700 mb-2">
                       Observações Adicionais
                     </label>
                     <textarea
+                      id="ag-observacoes"
+                      name="observacoes"
                       value={formData.observacoes}
                       onChange={(e) => updateFormData('observacoes', e.target.value)}
                       rows={2}
@@ -1555,8 +1600,10 @@ try {
                     Declaração de Ciência e Responsabilidade
                   </h3>
                   <div className="space-y-4">
-                    <label className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
+                    <label htmlFor="ag-termo-aceito" className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
                       <input
+                        id="ag-termo-aceito"
+                        name="termo_aceito"
                         type="checkbox"
                         checked={formData.termo_aceito}
                         onChange={async (e) => {
@@ -1584,8 +1631,10 @@ try {
                       </span>
                     </label>
 
-                    <label className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
+                    <label htmlFor="ag-responsabilidade-evento" className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
                       <input
+                        id="ag-responsabilidade-evento"
+                        name="responsabilidade_evento"
                         type="checkbox"
                         checked={formData.responsabilidade_evento}
                         onChange={(e) => updateFormData('responsabilidade_evento', e.target.checked)}
@@ -1597,8 +1646,10 @@ try {
                       </span>
                     </label>
 
-                    <label className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
+                    <label htmlFor="ag-danos-patrimonio" className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
                       <input
+                        id="ag-danos-patrimonio"
+                        name="danos_patrimonio"
                         type="checkbox"
                         checked={formData.danos_patrimonio}
                         onChange={(e) => updateFormData('danos_patrimonio', e.target.checked)}
@@ -1610,8 +1661,10 @@ try {
                       </span>
                     </label>
 
-                    <label className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
+                    <label htmlFor="ag-respeito-lotacao" className="flex items-start gap-3 p-4 border border-red-300 rounded-xl cursor-pointer hover:bg-red-100">
                       <input
+                        id="ag-respeito-lotacao"
+                        name="respeito_lotacao"
                         type="checkbox"
                         checked={formData.respeito_lotacao}
                         onChange={(e) => updateFormData('respeito_lotacao', e.target.checked)}
@@ -1673,8 +1726,10 @@ try {
                 )}
 
                 <div className="space-y-4">
-                  <label className="flex items-start gap-3 p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50">
+                  <label htmlFor="ag-autorizo-divulgacao" className="flex items-start gap-3 p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50">
                     <input
+                      id="ag-autorizo-divulgacao"
+                      name="autorizo_divulgacao"
                       type="checkbox"
                       checked={formData.autorizo_divulgacao}
                       onChange={(e) => updateFormData('autorizo_divulgacao', e.target.checked)}

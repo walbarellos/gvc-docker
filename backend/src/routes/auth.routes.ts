@@ -145,13 +145,19 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   // Sessão pública (cidadão ou servidor autenticado no portal de agendamento)
-  app.get('/sessao-publica', { preHandler: [app.authenticate] }, async (request: any, reply) => {
+  // Retorna 200 com null se ausente/expirado para evitar ruído 401 no F12
+  app.get('/sessao-publica', async (request: any, reply) => {
+    try {
+      await request.jwtVerify();
+    } catch {
+      return reply.status(200).send(null);
+    }
     const usuario = await prisma.usuario.findUnique({
       where: { id: request.user.id },
       select: { id: true, nome: true, email: true, perfil: true, ativo: true },
     });
     if (!usuario || !usuario.ativo) {
-      return reply.status(404).send({ error: 'Usuário não encontrado' });
+      return reply.status(200).send(null);
     }
     return usuario;
   });

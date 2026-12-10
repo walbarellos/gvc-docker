@@ -76,7 +76,7 @@ export const draftService = {
         `/agendamentos/rascunho/${sessionId}`
       );
 
-      if (error || !data) {
+      if (error || !data || !data.session_id) {
         return null;
       }
 

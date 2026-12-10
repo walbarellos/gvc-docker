@@ -7,6 +7,7 @@ export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   return {
     plugins: [react(), tailwindcss()],
+    esbuild: mode === 'production' ? { drop: ['console', 'debugger'] } : undefined,
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

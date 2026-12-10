@@ -34,8 +34,8 @@ export function PublicAuthProvider({ children }: { children: React.ReactNode }) 
 
     const token = getTokenStored();
     if (token) {
-      api.get<{ id: string; nome: string; email: string }>('/auth/sessao-publica').then(({ data }) => {
-        if (data) {
+      api.get<{ id: string; nome: string; email: string } | null>('/auth/sessao-publica').then(({ data }) => {
+        if (data && data.id) {
           setUser({
             id: data.id,
             email: data.email,
