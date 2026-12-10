@@ -497,7 +497,7 @@ if (parsed && (parsed.solicitante_nome || parsed.espaco_id)) {
     switch (step) {
       case 1:
         const baseValid = 
-          formData.solicitante_nome.trim() !== '' &&
+          formData.solicitante_nome.trim().length >= 3 &&
           formData.solicitante_email.trim() !== '' &&
           formData.solicitante_telefone.trim() !== '' &&
           formData.tipo_solicitante !== '' &&
@@ -524,7 +524,7 @@ if (parsed && (parsed.solicitante_nome || parsed.espaco_id)) {
       case 4:
         return (
           formData.natureza_evento !== '' &&
-          formData.descricao_evento.trim() !== ''
+          formData.descricao_evento.trim().length >= 10
         );
       case 5:
         return (
@@ -1484,9 +1484,15 @@ try {
                       value={formData.descricao_evento}
                       onChange={(e) => updateFormData('descricao_evento', e.target.value)}
                       rows={4}
+                      minLength={10}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      placeholder="Descreva o evento que será realizado..."
+                      placeholder="Descreva o evento que será realizado (mínimo de 10 caracteres)..."
                     />
+                    {formData.descricao_evento.trim().length > 0 && formData.descricao_evento.trim().length < 10 && (
+                      <p className="text-xs text-amber-700 mt-1">
+                        Informe pelo menos 10 caracteres ({formData.descricao_evento.trim().length}/10).
+                      </p>
+                    )}
                   </div>
                   <div className="md:col-span-2">
                     <label htmlFor="ag-necessita-equipamentos" className="block text-sm font-medium text-slate-700 mb-2">
