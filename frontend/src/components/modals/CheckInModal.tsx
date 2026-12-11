@@ -457,7 +457,7 @@ export default function CheckInModal({ isOpen, onClose, visitorToEdit, onSuccess
 
                     <div className="space-y-3">
                       <label className="flex items-center gap-3 cursor-pointer group">
-                        <input
+                        <input id="gvc-checkinmodal-1" name="gvc-checkinmodal-1"
                           type="checkbox"
                           checked={formData.parentalAuthorization}
                           onChange={e => setFormData({ ...formData, parentalAuthorization: e.target.checked })}
@@ -474,7 +474,7 @@ export default function CheckInModal({ isOpen, onClose, visitorToEdit, onSuccess
                           className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-amber-200/50"
                         >
                           <div>
-                            <label className="block text-[10px] font-bold text-amber-800 uppercase tracking-widest mb-1.5">Responsável *</label>
+                            <p className="block text-[10px] font-bold text-amber-800 uppercase tracking-widest mb-1.5">Responsável *</p>
                             {selectedResponsible ? (
                               <div className="flex items-center gap-2 bg-white border border-amber-200 rounded-lg px-3 py-2">
                                 <span className="flex-1 text-sm font-medium text-amber-900">{selectedResponsible.fullName}</span>
@@ -492,7 +492,7 @@ export default function CheckInModal({ isOpen, onClose, visitorToEdit, onSuccess
                               </div>
                             ) : (
                               <div className="relative">
-                                <input
+                                <input id="gvc-checkinmodal-2" name="gvc-checkinmodal-2"
                                   type="text"
                                   value={responsibleSearch}
                                   onChange={e => {
@@ -526,8 +526,8 @@ export default function CheckInModal({ isOpen, onClose, visitorToEdit, onSuccess
                             {errors.responsibleName && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase">{errors.responsibleName}</p>}
                           </div>
                           <div>
-                            <label className="block text-[10px] font-bold text-amber-800 uppercase tracking-widest mb-1.5">Tipo de Documento *</label>
-                            <select
+                            <label htmlFor="gvc-checkinmodal-3" className="block text-[10px] font-bold text-amber-800 uppercase tracking-widest mb-1.5">Tipo de Documento *</label>
+                            <select id="gvc-checkinmodal-3" name="gvc-checkinmodal-3"
                               value={formData.authorizationDocType}
                               onChange={e => setFormData({ ...formData, authorizationDocType: e.target.value })}
                               className={`w-full bg-white border ${errors.authorizationDocType ? 'border-red-400' : 'border-amber-200'} rounded-lg px-3 py-2 text-sm outline-none`}

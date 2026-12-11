@@ -337,7 +337,7 @@ export default function Agendamento() {
           <div className="flex flex-wrap gap-3 items-center">
             <div className="relative">
               <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <input id="gvc-agendamento-1" name="gvc-agendamento-1"
                 type="text"
                 placeholder="Buscar solicitante ou evento..."
                 value={searchTerm}
@@ -349,7 +349,7 @@ export default function Agendamento() {
               />
             </div>
             {isGlobalAdmin && (
-              <select
+              <select id="gvc-agendamento-2" name="gvc-agendamento-2"
                 value={espacoFilter}
                 onChange={(e) => {
                   setEspacoFilter(e.target.value);
@@ -365,7 +365,7 @@ export default function Agendamento() {
                 ))}
               </select>
             )}
-            <select
+            <select id="gvc-agendamento-3" name="gvc-agendamento-3"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);

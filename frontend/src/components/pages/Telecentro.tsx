@@ -484,7 +484,7 @@ export default function Telecentro() {
               <div className="p-6">
                 <div className="relative mb-6">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                  <input 
+                  <input id="gvc-telecentro-1" name="gvc-telecentro-1" 
                     autoFocus
                     type="text" 
                     placeholder="Buscar visitante..." 

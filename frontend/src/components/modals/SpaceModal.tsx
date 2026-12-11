@@ -536,9 +536,9 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
                 
                 {formData.perfilAgendamento && (
                   <div className="mt-4">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
+                    <p className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
                       Tipos de Espaços Disponíveis (para agendamento)
-                    </label>
+                    </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {TIPOS_ESPACO.map(item => {
                         const isAtivado = formData[item.key as keyof typeof formData] as boolean;
@@ -548,7 +548,7 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
                             className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${isAtivado ? 'bg-white border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-100'}`}
                           >
                             <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                              <input 
+                              <input id={`gvc-spacemodal-${item.key}`} name={`gvc-spacemodal-${item.key}`} 
                                 type="checkbox" 
                                 checked={isAtivado}
                                 onChange={e => setFormData({...formData, [item.key]: e.target.checked})}
@@ -562,7 +562,7 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
                             </div>
                             {isAtivado && (
                               <div className="flex items-center gap-1 shrink-0">
-                                <input 
+                                <input id={`gvc-spacemodal-qtd-${item.key}`} name={`gvc-spacemodal-qtd-${item.key}`} 
                                   type="number" 
                                   min="0"
                                   value={formData[item.qtdKey as keyof typeof formData] as number}
@@ -594,10 +594,10 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
               <div className="space-y-6">
                 {/* Horário de Funcionamento */}
                 <div className="bg-slate-50/50 border border-slate-100 rounded-2xl p-5">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
+                  <p className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
                     <Clock size={14} className="inline mr-1" />
                     Horário de Funcionamento
-                  </label>
+                  </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
                     {DIAS_SEMANA.map(dia => {
                       const horario = formData.horarios[dia.key as keyof HorariosFuncionamento];
@@ -607,7 +607,7 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
                           className={`p-3 rounded-xl border transition-all ${horario.ativo ? 'bg-white border-amber-200 shadow-sm' : 'bg-slate-50 border-slate-100'}`}
                         >
                           <div className="flex items-center gap-2 mb-2">
-                            <input 
+                            <input id="gvc-spacemodal-3" name="gvc-spacemodal-3" 
                               type="checkbox" 
                               checked={horario.ativo}
                               onChange={e => handleHorarioChange(dia.key as keyof HorariosFuncionamento, 'ativo', e.target.checked)}
@@ -618,8 +618,8 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
                           {horario.ativo && (
                             <div className="space-y-2 mt-2 pt-2 border-t border-slate-100">
                               <div>
-                                <label className="text-[9px] text-slate-400 uppercase">Início</label>
-                                <input 
+                                <label htmlFor="gvc-spacemodal-4" className="text-[9px] text-slate-400 uppercase">Início</label>
+                                <input id="gvc-spacemodal-4" name="gvc-spacemodal-4" 
                                   type="time" 
                                   value={horario.inicio}
                                   onChange={e => handleHorarioChange(dia.key as keyof HorariosFuncionamento, 'inicio', e.target.value)}
@@ -627,8 +627,8 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
                                 />
                               </div>
                               <div>
-                                <label className="text-[9px] text-slate-400 uppercase">Fim</label>
-                                <input 
+                                <label htmlFor="gvc-spacemodal-5" className="text-[9px] text-slate-400 uppercase">Fim</label>
+                                <input id="gvc-spacemodal-5" name="gvc-spacemodal-5" 
                                   type="time" 
                                   value={horario.fim}
                                   onChange={e => handleHorarioChange(dia.key as keyof HorariosFuncionamento, 'fim', e.target.value)}
@@ -645,7 +645,7 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
 
                 {/* Capacidade de Visitantes */}
                 <div className="bg-slate-50/50 border border-slate-100 rounded-2xl p-5">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
+                  <label htmlFor="capacidadeVisitantes" className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
                     <Users size={14} className="inline mr-1" />
                     Capacidade de Visitantes
                   </label>
@@ -676,7 +676,7 @@ const SpaceModal: React.FC<SpaceModalProps> = ({ isOpen, onClose, spaceToEdit, o
                 {/* Mensagem de Boas-Vindas */}
                 <div className="bg-slate-50/50 border border-slate-100 rounded-2xl p-5">
                   <div className="flex items-center justify-between mb-2">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <label htmlFor="mensagemBoasVindas" className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                       <Info size={14} className="inline mr-1" />
                       Mensagem de Boas-Vindas
                     </label>

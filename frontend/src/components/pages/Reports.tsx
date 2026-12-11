@@ -585,12 +585,12 @@ export default function Reports() {
         <div className="bg-white border border-gray-200 rounded-2xl p-6 mb-6 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Data Inicial</label>
-              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full border-b border-gray-300 py-1.5 focus:outline-none focus:border-primary font-medium text-gray-700" />
+              <label htmlFor="gvc-reports-1" className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Data Inicial</label>
+              <input id="gvc-reports-1" name="gvc-reports-1" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full border-b border-gray-300 py-1.5 focus:outline-none focus:border-primary font-medium text-gray-700" />
             </div>
             <div>
-              <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Data Final</label>
-              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full border-b border-gray-300 py-1.5 focus:outline-none focus:border-primary font-medium text-gray-700" />
+              <label htmlFor="gvc-reports-2" className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Data Final</label>
+              <input id="gvc-reports-2" name="gvc-reports-2" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full border-b border-gray-300 py-1.5 focus:outline-none focus:border-primary font-medium text-gray-700" />
             </div>
           </div>
           
@@ -649,9 +649,9 @@ export default function Reports() {
       <div className="bg-white border border-gray-200 rounded-2xl p-6 mb-6 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 text-left">
           <div>
-            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Data Inicial</label>
+            <label htmlFor="gvc-reports-3" className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Data Inicial</label>
             <div className="relative">
-              <input 
+              <input id="gvc-reports-3" name="gvc-reports-3" 
                 type="date" 
                 value={startDate} 
                 onChange={(e) => setStartDate(e.target.value)}
@@ -660,9 +660,9 @@ export default function Reports() {
             </div>
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Data Final</label>
+            <label htmlFor="gvc-reports-4" className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Data Final</label>
             <div className="relative">
-              <input 
+              <input id="gvc-reports-4" name="gvc-reports-4" 
                 type="date" 
                 value={endDate} 
                 onChange={(e) => setEndDate(e.target.value)}
@@ -671,8 +671,8 @@ export default function Reports() {
             </div>
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Localização</label>
-            <select 
+            <label htmlFor="gvc-reports-5" className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Localização</label>
+            <select id="gvc-reports-5" name="gvc-reports-5" 
               value={filterLocation}
               onChange={(e) => setFilterLocation(e.target.value)}
               disabled={isRestrictedCoord}
@@ -689,8 +689,8 @@ export default function Reports() {
             </select>
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Perfil</label>
-            <select 
+            <label htmlFor="gvc-reports-6" className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Perfil</label>
+            <select id="gvc-reports-6" name="gvc-reports-6" 
               value={filterProfile}
               onChange={(e) => setFilterProfile(e.target.value)}
               className="w-full bg-gray-50 border border-gray-100 rounded-xl py-2.5 px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none appearance-none transition-all"

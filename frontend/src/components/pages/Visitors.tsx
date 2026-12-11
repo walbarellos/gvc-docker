@@ -362,7 +362,7 @@ const mapped = (data || []).map((d: any) => ({
           {userData?.espacoId === 'todos' && (
             <div className="bg-white border text-sm border-gray-200 px-4 py-2 rounded-lg">
                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Local de Check-in</span>
-               <select 
+               <select id="gvc-visitors-1" name="gvc-visitors-1" 
                  value={selectedSpaceId} 
                  onChange={e => setSelectedSpaceId(e.target.value)}
                  className="bg-transparent font-bold text-primary outline-none"
@@ -386,7 +386,7 @@ const mapped = (data || []).map((d: any) => ({
         <div className="relative z-10 flex flex-col md:flex-row gap-4 items-center">
           <div className="flex-1 w-full relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-            <input 
+            <input id="gvc-visitors-2" name="gvc-visitors-2" 
               type="text" 
               placeholder="Buscar por Nome, CPF ou Afiliação..."
               value={searchTerm}

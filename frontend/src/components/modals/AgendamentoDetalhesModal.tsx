@@ -207,7 +207,7 @@ export default function AgendamentoDetalhesModal({
                 <div>
                   <span className="text-indigo-700 font-medium">Nome:</span>{' '}
                   {isEditing ? (
-                    <input type="text" className="border rounded p-1 w-full mt-1" value={editData.solicitanteNome || ''} onChange={e => setEditData({...editData, solicitanteNome: e.target.value})} />
+                    <input id="gvc-agendamentodetalhesmodal-1" name="gvc-agendamentodetalhesmodal-1" type="text" className="border rounded p-1 w-full mt-1" value={editData.solicitanteNome || ''} onChange={e => setEditData({...editData, solicitanteNome: e.target.value})} />
                   ) : (
                     <span className="text-slate-700">{agendamento.solicitanteNome}</span>
                   )}
@@ -219,7 +219,7 @@ export default function AgendamentoDetalhesModal({
                 <div>
                   <span className="text-indigo-700 font-medium flex items-center gap-2"><Mail size={14} className="inline text-indigo-500" /> E-mail:</span>{' '}
                   {isEditing ? (
-                    <input type="email" className="border rounded p-1 w-full mt-1" value={editData.solicitanteEmail || ''} onChange={e => setEditData({...editData, solicitanteEmail: e.target.value})} />
+                    <input id="gvc-agendamentodetalhesmodal-2" name="gvc-agendamentodetalhesmodal-2" type="email" className="border rounded p-1 w-full mt-1" value={editData.solicitanteEmail || ''} onChange={e => setEditData({...editData, solicitanteEmail: e.target.value})} />
                   ) : (
                     <span className="text-slate-700">{agendamento.solicitanteEmail}</span>
                   )}
@@ -227,7 +227,7 @@ export default function AgendamentoDetalhesModal({
                 <div>
                   <span className="text-indigo-700 font-medium flex items-center gap-2"><Phone size={14} className="inline text-indigo-500" /> Telefone:</span>{' '}
                   {isEditing ? (
-                    <input type="text" className="border rounded p-1 w-full mt-1" value={editData.solicitanteTelefone || ''} onChange={e => setEditData({...editData, solicitanteTelefone: e.target.value})} />
+                    <input id="gvc-agendamentodetalhesmodal-3" name="gvc-agendamentodetalhesmodal-3" type="text" className="border rounded p-1 w-full mt-1" value={editData.solicitanteTelefone || ''} onChange={e => setEditData({...editData, solicitanteTelefone: e.target.value})} />
                   ) : (
                     <span className="text-slate-700">{formatPhone(agendamento.solicitanteTelefone)}</span>
                   )}
@@ -236,7 +236,7 @@ export default function AgendamentoDetalhesModal({
                   <div>
                     <span className="text-indigo-700 font-medium">Doc ({agendamento.tipoSolicitante === 'pessoa_fisica' || agendamento.tipoSolicitante === 'cpf' ? 'CPF' : agendamento.tipoSolicitante === 'pessoa_juridica' || agendamento.tipoSolicitante === 'cnpj' ? 'CNPJ' : 'Documento'}):</span>{' '}
                     {isEditing ? (
-                      <input type="text" className="border rounded p-1 w-full mt-1" value={editData.solicitanteDocumento || ''} onChange={e => setEditData({...editData, solicitanteDocumento: e.target.value})} />
+                      <input id="gvc-agendamentodetalhesmodal-4" name="gvc-agendamentodetalhesmodal-4" type="text" className="border rounded p-1 w-full mt-1" value={editData.solicitanteDocumento || ''} onChange={e => setEditData({...editData, solicitanteDocumento: e.target.value})} />
                     ) : (
                       <span className="text-slate-700">{formatDoc(agendamento.solicitanteDocumento)}</span>
                     )}
@@ -263,7 +263,7 @@ export default function AgendamentoDetalhesModal({
                   <Users size={14} className="text-emerald-500" />
                   <span className="text-emerald-700 font-medium">Participantes:</span>{' '}
                   {isEditing ? (
-                    <input type="number" className="border border-emerald-200 rounded p-1 w-20 text-sm ml-2" value={editData.numeroParticipantes || ''} onChange={e => setEditData({...editData, numeroParticipantes: e.target.value})} />
+                    <input id="gvc-agendamentodetalhesmodal-5" name="gvc-agendamentodetalhesmodal-5" type="number" className="border border-emerald-200 rounded p-1 w-20 text-sm ml-2" value={editData.numeroParticipantes || ''} onChange={e => setEditData({...editData, numeroParticipantes: e.target.value})} />
                   ) : (
                     <span className="text-slate-700">{agendamento.numeroParticipantes}</span>
                   )}
@@ -281,7 +281,7 @@ export default function AgendamentoDetalhesModal({
               <div className="bg-white rounded-xl p-4">
                 <p className="text-slate-500 mb-1">Data</p>
                 {isEditing ? (
-                  <input type="date" className="border rounded p-1 w-full" value={editData.dataPretendida?.split('T')[0] || ''} onChange={e => setEditData({...editData, dataPretendida: e.target.value + 'T00:00:00.000Z'})} />
+                  <input id="gvc-agendamentodetalhesmodal-6" name="gvc-agendamentodetalhesmodal-6" type="date" className="border rounded p-1 w-full" value={editData.dataPretendida?.split('T')[0] || ''} onChange={e => setEditData({...editData, dataPretendida: e.target.value + 'T00:00:00.000Z'})} />
                 ) : (
                   <p className="font-semibold text-slate-900">{formatDate(agendamento.dataPretendida)}</p>
                 )}
@@ -289,7 +289,7 @@ export default function AgendamentoDetalhesModal({
               <div className="bg-white rounded-xl p-4">
                 <p className="text-slate-500 mb-1">Início</p>
                 {isEditing ? (
-                  <input type="time" className="border rounded p-1 w-full" value={editData.horarioInicio?.split('T')[1]?.substring(0,5) || ''} onChange={e => {
+                  <input id="gvc-agendamentodetalhesmodal-7" name="gvc-agendamentodetalhesmodal-7" type="time" className="border rounded p-1 w-full" value={editData.horarioInicio?.split('T')[1]?.substring(0,5) || ''} onChange={e => {
                     const baseDate = editData.dataPretendida ? editData.dataPretendida.split('T')[0] : '2024-01-01';
                     setEditData({...editData, horarioInicio: baseDate + 'T' + e.target.value + ':00.000Z'});
                   }} />
@@ -300,7 +300,7 @@ export default function AgendamentoDetalhesModal({
               <div className="bg-white rounded-xl p-4">
                 <p className="text-slate-500 mb-1">Fim</p>
                 {isEditing ? (
-                  <input type="time" className="border rounded p-1 w-full" value={editData.horarioFim?.split('T')[1]?.substring(0,5) || ''} onChange={e => {
+                  <input id="gvc-agendamentodetalhesmodal-8" name="gvc-agendamentodetalhesmodal-8" type="time" className="border rounded p-1 w-full" value={editData.horarioFim?.split('T')[1]?.substring(0,5) || ''} onChange={e => {
                     const baseDate = editData.dataPretendida ? editData.dataPretendida.split('T')[0] : '2024-01-01';
                     setEditData({...editData, horarioFim: baseDate + 'T' + e.target.value + ':00.000Z'});
                   }} />
@@ -321,7 +321,7 @@ export default function AgendamentoDetalhesModal({
                 <div>
                   <p className="text-slate-500 mb-1">Natureza</p>
                   {isEditing ? (
-                    <select className="border rounded p-1 w-full text-sm" value={editData.naturezaEvento || ''} onChange={e => setEditData({...editData, naturezaEvento: e.target.value})}>
+                    <select id="gvc-agendamentodetalhesmodal-9" name="gvc-agendamentodetalhesmodal-9" className="border rounded p-1 w-full text-sm" value={editData.naturezaEvento || ''} onChange={e => setEditData({...editData, naturezaEvento: e.target.value})}>
                       <option value="cultural">Cultural</option>
                       <option value="educacional">Educacional</option>
                       <option value="institucional">Institucional</option>
@@ -335,7 +335,7 @@ export default function AgendamentoDetalhesModal({
                 <div>
                   <p className="text-slate-500 mb-1">Participantes</p>
                   {isEditing ? (
-                    <input type="number" className="border rounded p-1 w-full text-sm" value={editData.numeroParticipantes || ''} onChange={e => setEditData({...editData, numeroParticipantes: e.target.value})} />
+                    <input id="gvc-agendamentodetalhesmodal-10" name="gvc-agendamentodetalhesmodal-10" type="number" className="border rounded p-1 w-full text-sm" value={editData.numeroParticipantes || ''} onChange={e => setEditData({...editData, numeroParticipantes: e.target.value})} />
                   ) : (
                     <p className="font-medium text-slate-900 flex items-center gap-1">
                       <Users size={16} className="text-slate-400 inline" />
@@ -347,7 +347,7 @@ export default function AgendamentoDetalhesModal({
               <div>
                 <p className="text-slate-500 mb-1">Descrição do Evento</p>
                 {isEditing ? (
-                  <textarea className="border rounded p-2 w-full text-sm min-h-[60px]" value={editData.descricaoEvento || ''} onChange={e => setEditData({...editData, descricaoEvento: e.target.value})} />
+                  <textarea id="gvc-agendamentodetalhesmodal-11" name="gvc-agendamentodetalhesmodal-11" className="border rounded p-2 w-full text-sm min-h-[60px]" value={editData.descricaoEvento || ''} onChange={e => setEditData({...editData, descricaoEvento: e.target.value})} />
                 ) : (
                   <p className="text-slate-900">{agendamento.descricaoEvento}</p>
                 )}
@@ -357,7 +357,7 @@ export default function AgendamentoDetalhesModal({
                 <div>
                   <p className="text-slate-500 mb-1">Equipamentos Necessários</p>
                   {isEditing ? (
-                    <textarea className="border rounded p-2 w-full text-sm min-h-[40px]" value={editData.necessitaEquipamentos || ''} onChange={e => setEditData({...editData, necessitaEquipamentos: e.target.value})} />
+                    <textarea id="gvc-agendamentodetalhesmodal-12" name="gvc-agendamentodetalhesmodal-12" className="border rounded p-2 w-full text-sm min-h-[40px]" value={editData.necessitaEquipamentos || ''} onChange={e => setEditData({...editData, necessitaEquipamentos: e.target.value})} />
                   ) : (
                     <p className="text-slate-900">{agendamento.necessitaEquipamentos}</p>
                   )}
@@ -368,7 +368,7 @@ export default function AgendamentoDetalhesModal({
                 <div>
                   <p className="text-slate-500 mb-1">Observações</p>
                   {isEditing ? (
-                    <textarea className="border rounded p-2 w-full text-sm min-h-[40px]" value={editData.observacoes || ''} onChange={e => setEditData({...editData, observacoes: e.target.value})} />
+                    <textarea id="gvc-agendamentodetalhesmodal-13" name="gvc-agendamentodetalhesmodal-13" className="border rounded p-2 w-full text-sm min-h-[40px]" value={editData.observacoes || ''} onChange={e => setEditData({...editData, observacoes: e.target.value})} />
                   ) : (
                     <p className="text-slate-900">{agendamento.observacoes}</p>
                   )}
@@ -405,7 +405,7 @@ export default function AgendamentoDetalhesModal({
                 <AlertTriangle size={18} />
                 {showConfirm ? (showConfirm === 'aprovar' ? 'Observações da Aprovação' : showConfirm === 'cancelar' ? 'Motivo do Cancelamento' : 'Justificativa da Rejeição') : 'Resposta do Coordenador'}
               </h3>
-              <textarea
+              <textarea id="gvc-agendamentodetalhesmodal-14" name="gvc-agendamentodetalhesmodal-14"
                 value={resposta}
                 onChange={(e) => setResposta(e.target.value)}
                 placeholder={showConfirm === 'rejeitar' ? 'Justificativa obrigatória para rejeição...' : showConfirm === 'cancelar' ? 'Justificativa para o cancelamento...' : 'Observações (opcional)...'}
@@ -420,7 +420,7 @@ export default function AgendamentoDetalhesModal({
                 Resposta do Coordenador
               </h3>
               {isEditing ? (
-                <textarea className="w-full p-4 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]" value={editData.respostaCoordenador || ''} onChange={e => setEditData({...editData, respostaCoordenador: e.target.value})} />
+                <textarea id="gvc-agendamentodetalhesmodal-15" name="gvc-agendamentodetalhesmodal-15" className="w-full p-4 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]" value={editData.respostaCoordenador || ''} onChange={e => setEditData({...editData, respostaCoordenador: e.target.value})} />
               ) : (
                 <p className="text-sm text-slate-700">{agendamento.respostaCoordenador}</p>
               )}

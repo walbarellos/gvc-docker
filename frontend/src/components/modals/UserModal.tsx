@@ -320,7 +320,7 @@ export default function UserModal({ isOpen, onClose, userToEdit, onSave }: UserM
 
                   <div className="md:col-span-1">
                     <label htmlFor="confirmSenha" className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Confirmar Senha</label>
-                    <input 
+                    <input autoComplete="new-password" 
                       id="confirmSenha"
                       name="confirmSenha"
                       type="password"

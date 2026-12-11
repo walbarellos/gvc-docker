@@ -79,8 +79,8 @@ export default function TermoCompromisso() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Nome Completo / Razão Social</label>
-                  <input
+                  <label htmlFor="gvc-termocompromisso-1" className="block text-xs font-bold text-slate-500 uppercase mb-1">Nome Completo / Razão Social</label>
+                  <input id="gvc-termocompromisso-1" name="gvc-termocompromisso-1"
                     type="text"
                     value={formData.nome}
                     onChange={(e) => updateForm('nome', e.target.value)}
@@ -89,8 +89,8 @@ export default function TermoCompromisso() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">CPF ou CNPJ</label>
-                  <input
+                  <label htmlFor="gvc-termocompromisso-2" className="block text-xs font-bold text-slate-500 uppercase mb-1">CPF ou CNPJ</label>
+                  <input id="gvc-termocompromisso-2" name="gvc-termocompromisso-2"
                     type="text"
                     value={formData.cpfCnpj}
                     onChange={(e) => updateForm('cpfCnpj', e.target.value)}
@@ -101,8 +101,8 @@ export default function TermoCompromisso() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Endereço Completo</label>
-                <input
+                <label htmlFor="gvc-termocompromisso-3" className="block text-xs font-bold text-slate-500 uppercase mb-1">Endereço Completo</label>
+                <input id="gvc-termocompromisso-3" name="gvc-termocompromisso-3"
                   type="text"
                   value={formData.endereco}
                   onChange={(e) => updateForm('endereco', e.target.value)}
@@ -112,8 +112,8 @@ export default function TermoCompromisso() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Espaço Cultural</label>
-                <input
+                <label htmlFor="gvc-termocompromisso-4" className="block text-xs font-bold text-slate-500 uppercase mb-1">Espaço Cultural</label>
+                <input id="gvc-termocompromisso-4" name="gvc-termocompromisso-4"
                   type="text"
                   value={formData.espacos}
                   onChange={(e) => updateForm('espacos', e.target.value)}
@@ -124,8 +124,8 @@ export default function TermoCompromisso() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Data do Evento</label>
-                  <input
+                  <label htmlFor="gvc-termocompromisso-5" className="block text-xs font-bold text-slate-500 uppercase mb-1">Data do Evento</label>
+                  <input id="gvc-termocompromisso-5" name="gvc-termocompromisso-5"
                     type="date"
                     value={formData.dataEvento}
                     onChange={(e) => updateForm('dataEvento', e.target.value)}
@@ -133,8 +133,8 @@ export default function TermoCompromisso() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Hora Início</label>
-                  <input
+                  <label htmlFor="gvc-termocompromisso-6" className="block text-xs font-bold text-slate-500 uppercase mb-1">Hora Início</label>
+                  <input id="gvc-termocompromisso-6" name="gvc-termocompromisso-6"
                     type="time"
                     value={formData.horarioInicio}
                     onChange={(e) => updateForm('horarioInicio', e.target.value)}
@@ -142,8 +142,8 @@ export default function TermoCompromisso() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Hora Término</label>
-                  <input
+                  <label htmlFor="gvc-termocompromisso-7" className="block text-xs font-bold text-slate-500 uppercase mb-1">Hora Término</label>
+                  <input id="gvc-termocompromisso-7" name="gvc-termocompromisso-7"
                     type="time"
                     value={formData.horarioFim}
                     onChange={(e) => updateForm('horarioFim', e.target.value)}
@@ -153,8 +153,8 @@ export default function TermoCompromisso() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Descrição da Atividade</label>
-                <textarea
+                <label htmlFor="gvc-termocompromisso-8" className="block text-xs font-bold text-slate-500 uppercase mb-1">Descrição da Atividade</label>
+                <textarea id="gvc-termocompromisso-8" name="gvc-termocompromisso-8"
                   value={formData.atividade}
                   onChange={(e) => updateForm('atividade', e.target.value)}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
