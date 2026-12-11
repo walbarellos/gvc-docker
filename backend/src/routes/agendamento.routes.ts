@@ -693,8 +693,8 @@ const toRascunhoSnake = (raw: any): any => {
     return { ...toRascunhoSnake(rascunho), session_id: rascunho.sessionId };
   });
 
-  // Salvar rascunho
-  app.post('/rascunho', async (request: any, reply: any) => {
+  // Salvar rascunho (rate limit dedicado contra spam de bots)
+  app.post('/rascunho', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request: any, reply: any) => {
     const parsed = validateBody(rascunhoBodySchema, request.body);
     if (!parsed.success) {
       return reply.status(400).send({ error: 'Dados inválidos', details: parsed.error?.details });
