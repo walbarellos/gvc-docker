@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """
-FEM Security Watcher (Modo Passivo — Zero Banimento, Zero E-mail).
+FEM Security Watcher v2 (Modo Passivo — Zero Banimento, Zero E-mail).
 Monitora em tempo real:
   1. Armadilhas Nginx (HONEYPOT_JSON) — sem cookie, Authorization ou body
-  2. Login SSH bem-sucedido e rajadas de falha SSH
-  3. Rajadas de falha de login na aplicacao (GVC / Directus)
-  4. Backup diario ausente (> 26h) ou com erro no backup.log
-  5. Restarts disparados pelo watchdog local
+  2. Login SSH bem-sucedido (CRITICAL se IP fora da whitelist) e rajadas de falha SSH
+  3. Rajadas de falha de login na aplicacao (GVC / Directus) + Honeytokens de login
+  4. Integridade de arquivos criticos e containers (FIM SHA-256 a cada 5 min)
+  5. Backup diario ausente (> 26h) e restarts disparados pelo watchdog local
 
 Grava eventos estruturados em /var/log/fem-security/events.jsonl (JSON Lines).
 """
 
 import collections
 import glob
+import hashlib
 import json
 import os
 import re
 import subprocess
-import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -26,9 +26,20 @@ VM_NAME = os.environ.get("FEM_VM_NAME", "vm-unknown")
 NGINX_CONTAINER = os.environ.get("FEM_NGINX_CONTAINER", "")
 API_CONTAINER = os.environ.get("FEM_API_CONTAINER", "")
 BACKUP_GLOB = os.environ.get("FEM_BACKUP_GLOB", "")
-BACKUP_LOG = os.environ.get("FEM_BACKUP_LOG", "")
 WATCHDOG_LOG = os.environ.get("FEM_WATCHDOG_LOG", "")
 OUT_FILE = os.environ.get("FEM_SEC_LOG", "/var/log/fem-security/events.jsonl")
+FIM_FILES = [p.strip() for p in os.environ.get("FEM_FIM_FILES", "").split(",") if p.strip()]
+FIM_STATE_FILE = os.environ.get("FEM_FIM_STATE", "/var/lib/fem-security/fim-baseline.json")
+TRUSTED_SSH_IPS = set(
+    ip.strip()
+    for ip in os.environ.get("FEM_TRUSTED_SSH_IPS", "127.0.0.1,10.24.18.92,10.24.18.80,10.24.18.15,10.24.18.20").split(",")
+    if ip.strip()
+)
+HONEYTOKEN_USERS = [
+    u.strip().lower()
+    for u in os.environ.get("FEM_HONEYTOKEN_USERS", "admin.backup@fem.ac.gov.br,suporte.ti@fem.ac.gov.br").split(",")
+    if u.strip()
+]
 
 write_lock = threading.Lock()
 
@@ -45,6 +56,71 @@ def emit(event: dict):
         os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
         with open(OUT_FILE, "a", encoding="utf-8") as f:
             f.write(line + "\n")
+
+
+def sha256_file(path: str) -> str:
+    if not os.path.exists(path):
+        return "MISSING"
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sha256_cmd(cmd: list) -> str:
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    return hashlib.sha256(p.stdout.strip().encode("utf-8")).hexdigest()
+
+
+def collect_fim_snapshot() -> dict:
+    snap = {}
+    for p in FIM_FILES:
+        snap[f"file:{p}"] = sha256_file(p)
+    snap["cmd:crontab_srvportal"] = sha256_cmd(["crontab", "-u", "srvportal", "-l"])
+    p_ps = subprocess.run(["docker", "ps", "--format", "{{.Names}}"], capture_output=True, text=True)
+    names = sorted([x.strip() for x in p_ps.stdout.splitlines() if x.strip()])
+    snap["docker:containers"] = ",".join(names)
+    return snap
+
+
+def watch_fim():
+    os.makedirs(os.path.dirname(FIM_STATE_FILE), exist_ok=True)
+    if os.path.exists(FIM_STATE_FILE):
+        try:
+            with open(FIM_STATE_FILE, "r", encoding="utf-8") as f:
+                baseline = json.load(f)
+        except Exception:
+            baseline = collect_fim_snapshot()
+            with open(FIM_STATE_FILE, "w", encoding="utf-8") as f:
+                json.dump(baseline, f, indent=2)
+    else:
+        baseline = collect_fim_snapshot()
+        with open(FIM_STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(baseline, f, indent=2)
+        emit({"type": "fim_baseline_created", "severity": "info", "detail": f"Baseline FIM criado ({len(baseline)} itens)"})
+
+    while True:
+        time.sleep(300)
+        try:
+            current = collect_fim_snapshot()
+            diffs = []
+            for k, new_val in current.items():
+                old_val = baseline.get(k)
+                if old_val != new_val:
+                    diffs.append(f"{k} (antes={str(old_val)[:16]} -> agora={str(new_val)[:16]})")
+            if diffs:
+                emit({
+                    "type": "integrity_change",
+                    "severity": "critical",
+                    "detail": "; ".join(diffs)[:350],
+                })
+                # Atualiza baseline apos alertar para nao repetir o mesmo diff infinitamente
+                baseline = current
+                with open(FIM_STATE_FILE, "w", encoding="utf-8") as f:
+                    json.dump(baseline, f, indent=2)
+        except Exception as e:
+            emit({"type": "watcher_error", "severity": "low", "source": "fim", "detail": str(e)})
 
 
 def watch_nginx_honeypot():
@@ -106,12 +182,14 @@ def watch_ssh():
             for line in proc.stdout:
                 m_ok = re_ok.search(line)
                 if m_ok:
+                    ip = m_ok.group(3)
+                    unknown = ip not in TRUSTED_SSH_IPS
                     emit({
-                        "type": "ssh_login",
-                        "severity": "info",
+                        "type": "ssh_login_unknown_ip" if unknown else "ssh_login",
+                        "severity": "critical" if unknown else "info",
                         "auth_method": m_ok.group(1),
                         "user": m_ok.group(2),
-                        "remote_addr": m_ok.group(3),
+                        "remote_addr": ip,
                     })
                     continue
                 m_fail = re_fail.search(line)
@@ -155,11 +233,23 @@ def watch_api_login_burst():
             assert proc.stdout is not None
             recent_login_ip = {}
             for line in proc.stdout:
-                # Fastify JSON logs (GVC) ou Directus logs
+                low = line.lower()
+                # Honeytoken check (qualquer mencao a conta isca nos logs de autenticacao)
+                for ht in HONEYTOKEN_USERS:
+                    if ht in low:
+                        m_ip = re_ip.search(line)
+                        emit({
+                            "type": "honeytoken_login",
+                            "severity": "critical",
+                            "service": API_CONTAINER,
+                            "remote_addr": m_ip.group(1) if m_ip else "unknown",
+                            "detail": f"Tentativa de uso de conta isca: {ht}",
+                        })
+                        break
+
                 if "/auth/login" in line:
                     m_ip = re_ip.search(line)
                     ip = m_ip.group(1) if m_ip else "unknown"
-                    # Directus loga status na mesma linha; Fastify loga reqId
                     if '"statusCode":401' in line or " 401 " in line:
                         t = time.time()
                         dq = fails_by_ip[ip]
@@ -211,7 +301,6 @@ def watch_backups_and_watchdog():
 
     while True:
         try:
-            # 1. Checa novos alertas no watchdog.log
             if WATCHDOG_LOG and os.path.exists(WATCHDOG_LOG):
                 cur_size = os.path.getsize(WATCHDOG_LOG)
                 if cur_size < last_wd_size:
@@ -229,7 +318,6 @@ def watch_backups_and_watchdog():
                                 "detail": ln.strip()[:240],
                             })
 
-            # 2. Checa se o backup diario rodou nas ultimas 26h
             if BACKUP_GLOB:
                 files = glob.glob(BACKUP_GLOB)
                 newest_age_h = None
@@ -251,12 +339,13 @@ def watch_backups_and_watchdog():
 
 def main():
     os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
-    emit({"type": "watcher_started", "severity": "info", "detail": f"Monitoramento passivo ativo ({VM_NAME})"})
+    emit({"type": "watcher_started", "severity": "info", "detail": f"Monitoramento passivo v2 ativo ({VM_NAME})"})
     threads = [
         threading.Thread(target=watch_nginx_honeypot, daemon=True),
         threading.Thread(target=watch_ssh, daemon=True),
         threading.Thread(target=watch_api_login_burst, daemon=True),
         threading.Thread(target=watch_backups_and_watchdog, daemon=True),
+        threading.Thread(target=watch_fim, daemon=True),
     ]
     for t in threads:
         t.start()
