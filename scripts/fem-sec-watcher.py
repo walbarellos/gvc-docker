@@ -286,12 +286,32 @@ def watch_api_login_burst():
                 low = line.lower()
                 for ht in HONEYTOKEN_USERS:
                     if ht in low:
-                        m_ip = re_ip.search(line)
+                        try:
+                            j = json.loads(line)
+                        except Exception:
+                            j = {}
+                        rip = j.get("remoteAddress") or (re_ip.search(line).group(1) if re_ip.search(line) else "unknown")
+                        xff = j.get("xff", "")
+                        via = j.get("via", "")
+                        fwd = j.get("fwd", "")
+                        hints = []
+                        if any(v and v != rip for v in (xff, fwd)):
+                            hints.append("proxy_leak_ip")
+                        elif via:
+                            hints.append("proxy_via_only")
                         emit({
                             "type": "honeytoken_login",
                             "severity": "critical",
                             "service": API_CONTAINER,
-                            "remote_addr": m_ip.group(1) if m_ip else "unknown",
+                            "remote_addr": rip,
+                            "sid": j.get("sid", ""),
+                            "ua": j.get("ua", ""),
+                            "lang": j.get("lang", ""),
+                            "x_forwarded_for": xff,
+                            "via": via,
+                            "fwd": fwd,
+                            "referer": j.get("referer", ""),
+                            "proxy_hint": ",".join(hints) if hints else "",
                             "detail": f"Tentativa de uso de conta isca: {ht}",
                         })
                         break

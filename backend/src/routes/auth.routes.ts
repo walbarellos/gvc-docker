@@ -61,8 +61,21 @@ export async function authRoutes(app: FastifyInstance) {
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
     if (honeytokens.includes(normalizedEmail)) {
+      const cookieHdr = String(request.headers.cookie || '');
+      const fsidMatch = cookieHdr.match(/(?:^|;\s*)fsid=([a-zA-Z0-9_-]{8,64})/);
       request.log.warn(
-        { honeytoken: true, email: normalizedEmail, remoteAddress: request.ip },
+        {
+          honeytoken: true,
+          email: normalizedEmail,
+          remoteAddress: request.ip,
+          ua: String(request.headers['user-agent'] || '').slice(0, 240),
+          lang: String(request.headers['accept-language'] || '').slice(0, 100),
+          xff: String(request.headers['x-forwarded-for'] || '').slice(0, 120),
+          via: String(request.headers['via'] || '').slice(0, 120),
+          fwd: String(request.headers['forwarded'] || '').slice(0, 160),
+          referer: String(request.headers['referer'] || '').slice(0, 200),
+          sid: fsidMatch ? fsidMatch[1] : '',
+        },
         'HONEYTOKEN_LOGIN_ATTEMPT'
       );
       return reply.status(401).send({ error: 'Credenciais inválidas' });
