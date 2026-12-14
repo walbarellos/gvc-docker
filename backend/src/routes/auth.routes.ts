@@ -55,6 +55,18 @@ export async function authRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: 'Email e senha são obrigatórios' });
     }
     const { email, senha } = parsed.data;
+    const normalizedEmail = email.trim().toLowerCase();
+    const honeytokens = (process.env.HONEYTOKEN_EMAILS || 'admin.backup@fem.ac.gov.br,suporte.ti@fem.ac.gov.br')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    if (honeytokens.includes(normalizedEmail)) {
+      request.log.warn(
+        { honeytoken: true, email: normalizedEmail, remoteAddress: request.ip },
+        'HONEYTOKEN_LOGIN_ATTEMPT'
+      );
+      return reply.status(401).send({ error: 'Credenciais inválidas' });
+    }
 
     const usuario = await prisma.usuario.findUnique({
       where: { email },
