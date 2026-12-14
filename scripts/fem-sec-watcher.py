@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
-FEM Security Watcher v2 (Modo Passivo — Zero Banimento, Zero E-mail).
+FEM Security Watcher v3 (Modo Passivo — Zero Banimento, Zero E-mail).
+Le configuracoes de /etc/fem-security/config.json (sem hardcode de IPs/iscas).
 Monitora em tempo real:
   1. Armadilhas Nginx (HONEYPOT_JSON) — sem cookie, Authorization ou body
-  2. Login SSH bem-sucedido (CRITICAL se IP fora da whitelist) e rajadas de falha SSH
-  3. Rajadas de falha de login na aplicacao (GVC / Directus) + Honeytokens de login
+  2. Login SSH bem-sucedido:
+     - IP na whitelist -> info (ssh_login)
+     - Chave crossbackup autorizada (fingerprint exato) -> info (ssh_backup_sync)
+     - Movimento lateral entre VMs com outra chave -> CRITICAL (ssh_lateral_movement)
+     - Qualquer outro IP -> CRITICAL (ssh_login_unknown_ip)
+  3. Rajadas de falha de login SSH e na aplicacao (GVC / Directus) + Honeytokens
   4. Integridade de arquivos criticos e containers (FIM SHA-256 a cada 5 min)
   5. Backup diario ausente (> 26h) e restarts disparados pelo watchdog local
-
-Grava eventos estruturados em /var/log/fem-security/events.jsonl (JSON Lines).
 """
 
 import collections
@@ -22,24 +25,33 @@ import threading
 import time
 from datetime import datetime, timezone
 
-VM_NAME = os.environ.get("FEM_VM_NAME", "vm-unknown")
-NGINX_CONTAINER = os.environ.get("FEM_NGINX_CONTAINER", "")
-API_CONTAINER = os.environ.get("FEM_API_CONTAINER", "")
-BACKUP_GLOB = os.environ.get("FEM_BACKUP_GLOB", "")
-WATCHDOG_LOG = os.environ.get("FEM_WATCHDOG_LOG", "")
-OUT_FILE = os.environ.get("FEM_SEC_LOG", "/var/log/fem-security/events.jsonl")
-FIM_FILES = [p.strip() for p in os.environ.get("FEM_FIM_FILES", "").split(",") if p.strip()]
-FIM_STATE_FILE = os.environ.get("FEM_FIM_STATE", "/var/lib/fem-security/fim-baseline.json")
-TRUSTED_SSH_IPS = set(
-    ip.strip()
-    for ip in os.environ.get("FEM_TRUSTED_SSH_IPS", "127.0.0.1,10.24.18.92,10.24.18.80,10.24.18.15,10.24.18.20").split(",")
-    if ip.strip()
-)
-HONEYTOKEN_USERS = [
-    u.strip().lower()
-    for u in os.environ.get("FEM_HONEYTOKEN_USERS", "admin.backup@fem.ac.gov.br,suporte.ti@fem.ac.gov.br").split(",")
-    if u.strip()
-]
+CONFIG_PATH = os.environ.get("FEM_SEC_CONFIG", "/etc/fem-security/config.json")
+
+
+def load_config():
+    if os.path.exists(CONFIG_PATH):
+        try:
+            with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
+CFG = load_config()
+
+VM_NAME = CFG.get("vm_name") or os.environ.get("FEM_VM_NAME", "vm-unknown")
+NGINX_CONTAINER = CFG.get("nginx_container") or os.environ.get("FEM_NGINX_CONTAINER", "")
+API_CONTAINER = CFG.get("api_container") or os.environ.get("FEM_API_CONTAINER", "")
+BACKUP_GLOB = CFG.get("backup_glob") or os.environ.get("FEM_BACKUP_GLOB", "")
+WATCHDOG_LOG = CFG.get("watchdog_log") or os.environ.get("FEM_WATCHDOG_LOG", "")
+OUT_FILE = CFG.get("sec_log") or os.environ.get("FEM_SEC_LOG", "/var/log/fem-security/events.jsonl")
+FIM_FILES = CFG.get("fim_files") or [p.strip() for p in os.environ.get("FEM_FIM_FILES", "").split(",") if p.strip()]
+FIM_STATE_FILE = CFG.get("fim_state") or os.environ.get("FEM_FIM_STATE", "/var/lib/fem-security/fim-baseline.json")
+TRUSTED_SSH_IPS = set(CFG.get("trusted_ssh_ips") or ["127.0.0.1", "10.24.18.92", "10.24.18.80"])
+PEER_VM_IPS = set(CFG.get("peer_vm_ips") or ["10.24.18.15", "10.24.18.20"])
+TRUSTED_BACKUP_FPS = set(CFG.get("trusted_backup_fingerprints") or [])
+HONEYTOKEN_USERS = [u.strip().lower() for u in (CFG.get("honeytoken_users") or ["admin.backup@fem.ac.gov.br", "suporte.ti@fem.ac.gov.br"]) if u.strip()]
 
 write_lock = threading.Lock()
 
@@ -115,7 +127,6 @@ def watch_fim():
                     "severity": "critical",
                     "detail": "; ".join(diffs)[:350],
                 })
-                # Atualiza baseline apos alertar para nao repetir o mesmo diff infinitamente
                 baseline = current
                 with open(FIM_STATE_FILE, "w", encoding="utf-8") as f:
                     json.dump(baseline, f, indent=2)
@@ -164,7 +175,7 @@ def watch_nginx_honeypot():
 
 
 def watch_ssh():
-    re_ok = re.compile(r"Accepted\s+(\S+)\s+for\s+(\S+)\s+from\s+(\S+)")
+    re_ok = re.compile(r"Accepted\s+(\S+)\s+for\s+(\S+)\s+from\s+(\S+)(?:.*?(SHA256:\S+))?")
     re_fail = re.compile(r"(?:Failed\s+password|Invalid\s+user).*?\s+from\s+(\S+)")
     fails_by_ip = collections.defaultdict(collections.deque)
     last_burst_alert = {}
@@ -182,14 +193,22 @@ def watch_ssh():
             for line in proc.stdout:
                 m_ok = re_ok.search(line)
                 if m_ok:
-                    ip = m_ok.group(3)
-                    unknown = ip not in TRUSTED_SSH_IPS
+                    method, user, ip, fp = m_ok.group(1), m_ok.group(2), m_ok.group(3), m_ok.group(4) or ""
+                    if ip in TRUSTED_SSH_IPS:
+                        ev_type, sev = "ssh_login", "info"
+                    elif ip in PEER_VM_IPS and fp and fp in TRUSTED_BACKUP_FPS:
+                        ev_type, sev = "ssh_backup_sync", "info"
+                    elif ip in PEER_VM_IPS:
+                        ev_type, sev = "ssh_lateral_movement", "critical"
+                    else:
+                        ev_type, sev = "ssh_login_unknown_ip", "critical"
                     emit({
-                        "type": "ssh_login_unknown_ip" if unknown else "ssh_login",
-                        "severity": "critical" if unknown else "info",
-                        "auth_method": m_ok.group(1),
-                        "user": m_ok.group(2),
+                        "type": ev_type,
+                        "severity": sev,
+                        "auth_method": method,
+                        "user": user,
                         "remote_addr": ip,
+                        "fingerprint": fp,
                     })
                     continue
                 m_fail = re_fail.search(line)
@@ -234,7 +253,6 @@ def watch_api_login_burst():
             recent_login_ip = {}
             for line in proc.stdout:
                 low = line.lower()
-                # Honeytoken check (qualquer mencao a conta isca nos logs de autenticacao)
                 for ht in HONEYTOKEN_USERS:
                     if ht in low:
                         m_ip = re_ip.search(line)
@@ -319,7 +337,7 @@ def watch_backups_and_watchdog():
                             })
 
             if BACKUP_GLOB:
-                files = glob.glob(BACKUP_GLOB)
+                files = [f for f in glob.glob(BACKUP_GLOB) if "latest" not in os.path.basename(f)]
                 newest_age_h = None
                 if files:
                     newest = max(files, key=os.path.getmtime)
@@ -339,7 +357,7 @@ def watch_backups_and_watchdog():
 
 def main():
     os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
-    emit({"type": "watcher_started", "severity": "info", "detail": f"Monitoramento passivo v2 ativo ({VM_NAME})"})
+    emit({"type": "watcher_started", "severity": "info", "detail": f"Monitoramento passivo v3 ativo ({VM_NAME})"})
     threads = [
         threading.Thread(target=watch_nginx_honeypot, daemon=True),
         threading.Thread(target=watch_ssh, daemon=True),
