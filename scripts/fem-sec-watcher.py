@@ -137,6 +137,7 @@ def watch_fim():
 def watch_nginx_honeypot():
     if not NGINX_CONTAINER:
         return
+    sid_ips = collections.defaultdict(set)
     while True:
         try:
             proc = subprocess.Popen(
@@ -156,11 +157,41 @@ def watch_nginx_honeypot():
                     data = json.loads(payload)
                 except Exception:
                     continue
+                rip = data.get("remote_addr", "")
+                sid = data.get("sid", "")
+                xff = data.get("xff", data.get("x_forwarded_for", ""))
+                via = data.get("via", "")
+                fwd = data.get("fwd", "")
+                real_ip = data.get("real_ip", "")
+                client_ip = data.get("client_ip", "")
+
+                hints = []
+                if any(v and v != rip for v in (xff, fwd, real_ip, client_ip)):
+                    hints.append("proxy_leak_ip")
+                elif via:
+                    hints.append("proxy_via_only")
+
+                sev = "high"
+                if sid and rip:
+                    sid_ips[sid].add(rip)
+                    if len(sid_ips) > 5000:
+                        sid_ips.clear()
+                    if len(sid_ips[sid]) > 1:
+                        hints.append(f"same_sid_multi_ip({','.join(sorted(sid_ips[sid]))})")
+                        sev = "critical"
+
                 emit({
                     "type": "honeypot",
-                    "severity": "high",
-                    "remote_addr": data.get("remote_addr", ""),
-                    "x_forwarded_for": data.get("x_forwarded_for", ""),
+                    "severity": sev,
+                    "remote_addr": rip,
+                    "sid": sid,
+                    "x_forwarded_for": xff,
+                    "via": via,
+                    "fwd": fwd,
+                    "real_ip": real_ip,
+                    "client_ip": client_ip,
+                    "lang": data.get("lang", ""),
+                    "proxy_hint": ",".join(hints) if hints else "",
                     "port": str(data.get("port", "")),
                     "method": data.get("method", ""),
                     "uri": data.get("uri", ""),
